@@ -1,0 +1,58 @@
+{
+  "projects": [],
+  "projectOverrides": {
+    "diriyah-stables": {
+      "name": "Diriyah Stables",
+      "typology": "Cultural & Equestrian Architecture",
+      "serviceSlug": "sustainable-architecture-bim",
+      "region": "Middle East",
+      "location": "Diriyah, Riyadh, Saudi Arabia",
+      "year": "2024",
+      "area": "4,800 m²",
+      "status": "Design Concept",
+      "clientSector": "Cultural Heritage & Hospitality",
+      "certifications": [
+        "LEED BD+C Target",
+        "Mostadam Aligned"
+      ],
+      "summary": "A desert-adapted equestrian pavilion rooted in Najdi materiality, passive thermal massing, and shaded courtyard microclimates.",
+      "narrative": {
+        "challenge": "Designing a high-comfort equestrian and visitor complex capable of withstanding extreme Riyadh summer temperatures while honoring Diriyah's Najdi architectural heritage.",
+        "constraints": "Peak ambient temperatures exceeding 46°C, intense solar radiation, strict heritage visual guidelines, and zero-tolerance for mechanical noise near thoroughbred stables.",
+        "strategy": "Deployed high-thermal-mass desert limestone walls paired with 3.5-meter cantilevered roof overhangs, prevailing-wind stack ventilation, and shaded palm-oasis microclimates.",
+        "outcomes": "Reduced peak cooling loads by an estimated 38% compared to baseline desert pavilions while creating a seamless indoor-outdoor ceremonial arrival sequence."
+      },
+      "heroImageSrc": "/uploads/1797629107659-gemini_generated_image_6a89741f49e27825.jpeg",
+      "removedImageSrcs": [],
+      "addedImages": [
+        {
+          "src": "/uploads/1797629107659-gemini_generated_image_6a89741f49e27825.jpeg",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Diriyah Stables uploaded view 1"
+        },
+        {
+          "src": "/uploads/1797629107662-gemini_generated_image_a9624cb80038e736.jpeg",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Diriyah Stables uploaded view 2"
+        }
+      ]
+    }
+  },
+  "blogs": [],
+  "linkedinPosts": [
+    {
+      "id": "li-seed-1",
+      "title": "Bridging Giga-Project Infrastructure with Neuroscience-Led Leadership",
+      "summary": "Reflections from delivering executive Lean Six Sigma and sustainability tracks across Saudi Arabia—aligning technical rigor with human-centric operational excellence.",
+      "url": "https://www.linkedin.com",
+      "publishedAt": "2026-12-10",
+      "tags": [
+        "Giga-Projects",
+        "Lean Six Sigma",
+        "Leadership"
+      ]
+    }
+  ]
+}

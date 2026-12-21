@@ -1,0 +1,110 @@
+{
+  "name": "Elias Robles - Auto-Publish Blog to LinkedIn & Instagram",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 3,
+              "module": "linkedin:CreateShare",
+              "version": 2,
+              "parameters": {},
+              "filter": {
+                "name": "LinkedIn or Both",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.platform}}",
+                      "b": "instagram",
+                      "o": "text:notequal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "content": "{{1.caption}}",
+                "title": "{{1.title}}",
+                "url": "{{1.url}}",
+                "visibility": "PUBLIC"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": -120
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 4,
+              "module": "instagram-business:CreatePhotoPost",
+              "version": 1,
+              "parameters": {},
+              "filter": {
+                "name": "Instagram or Both",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.platform}}",
+                      "b": "linkedin",
+                      "o": "text:notequal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "photoUrl": "{{1.imageUrl}}",
+                "caption": "{{1.caption}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 120
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false
+    }
+  }
+}
