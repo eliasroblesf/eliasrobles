@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
-import { getAllResearchBySlug, readCmsStore } from "@/lib/cms";
+import { getAllProjectBySlug, getAllResearchBySlug, readCmsStore } from "@/lib/cms";
 import { SITE_URL } from "@/lib/schema";
 
 export async function POST(req: NextRequest) {
@@ -24,21 +24,74 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = (await req.json()) as {
+      type?: "blog" | "project";
       slug?: string;
       platform?: "linkedin" | "instagram" | "both";
       lang?: "en" | "es";
     };
 
+    const itemType = body.type === "project" ? "project" : "blog";
     const slug = (body.slug || "").trim();
     const platform = body.platform || "both";
     const lang = body.lang || "es";
+
+    const store = await readCmsStore();
+
+    if (itemType === "project") {
+      const project = await getAllProjectBySlug(slug);
+      if (!project) {
+        return NextResponse.json({ error: "Project not found." }, { status: 404 });
+      }
+
+      const projectUrl = `${SITE_URL}/projects/${project.slug}`;
+      const rawCover =
+        project.heroImage?.src ||
+        "/images/projects/ande-headquarters/auditorium-hero.jpg";
+      const imageUrl = rawCover.startsWith("http")
+        ? rawCover
+        : `${SITE_URL}${rawCover}`;
+      const location = project.location?.trim();
+      const caption = location
+        ? `${project.name}\n${location}`
+        : project.name;
+
+      const payload = {
+        platform,
+        type: "project",
+        slug: project.slug,
+        title: project.name,
+        caption,
+        url: projectUrl,
+        imageUrl,
+        socialLinks: store.socialLinks || {},
+      };
+
+      const resp = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!resp.ok) {
+        return NextResponse.json(
+          { error: `Webhook returned HTTP ${resp.status}.` },
+          { status: 502 }
+        );
+      }
+
+      return NextResponse.json({
+        ok: true,
+        platform,
+        url: projectUrl,
+        imageUrl,
+      });
+    }
 
     const article = await getAllResearchBySlug(slug);
     if (!article) {
       return NextResponse.json({ error: "Article not found." }, { status: 404 });
     }
 
-    const store = await readCmsStore();
     const title =
       lang === "es" && article.titleEs ? article.titleEs : article.title;
     const excerpt =

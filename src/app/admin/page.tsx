@@ -227,6 +227,7 @@ export default function AdminDashboardPage() {
   const [bTakeaways, setBTakeaways] = useState("");
   const [bBody, setBBody] = useState("");
   const [blogPublishingSlug, setBlogPublishingSlug] = useState<string | null>(null);
+  const [projectPublishingSlug, setProjectPublishingSlug] = useState<string | null>(null);
   const [blogMdEs, setBlogMdEs] = useState<ParsedBlog | null>(null);
   const [blogMdEsName, setBlogMdEsName] = useState("");
   const [blogMdEn, setBlogMdEn] = useState<ParsedBlog | null>(null);
@@ -622,6 +623,35 @@ export default function AdminDashboardPage() {
     a.download = `${b.slug}.md`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  async function handleAdminAutoPostProject(
+    slug: string,
+    platform: "linkedin" | "instagram" | "both"
+  ) {
+    setProjectPublishingSlug(slug);
+    setStatusMsg("");
+    try {
+      const res = await fetch("/api/social/publish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "project", slug, platform }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      setProjectPublishingSlug(null);
+      if (res.ok && data.ok) {
+        setStatusMsg(
+          platform === "both"
+            ? `Proyecto publicado automáticamente en LinkedIn e Instagram (${slug}).`
+            : `Proyecto publicado automáticamente en ${platform} (${slug}).`
+        );
+      } else {
+        setStatusMsg(data.error || "Error al publicar proyecto en redes.");
+      }
+    } catch {
+      setProjectPublishingSlug(null);
+      setStatusMsg("Error de red al conectar con Make.com.");
+    }
   }
 
   async function handleAdminAutoPostBlog(
@@ -1033,6 +1063,42 @@ export default function AdminDashboardPage() {
               )}
             </div>
 
+            {editSlug !== "__new__" && (
+              <div className="border-t border-zinc-200 pt-4">
+                <p className="text-[10px] font-semibold tracking-wider text-zinc-500 uppercase">
+                  Publicación Automática en Redes (Solo Portada, Nombre y Ubicación)
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={projectPublishingSlug === editSlug}
+                    onClick={() => handleAdminAutoPostProject(editSlug, "both")}
+                    className="bg-zinc-950 px-3 py-1.5 text-[11px] font-semibold text-white uppercase hover:bg-zinc-800 disabled:opacity-50"
+                  >
+                    {projectPublishingSlug === editSlug
+                      ? "Enviando..."
+                      : "Auto-Post LinkedIn + IG →"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={projectPublishingSlug === editSlug}
+                    onClick={() => handleAdminAutoPostProject(editSlug, "linkedin")}
+                    className="border border-zinc-300 bg-white px-3 py-1.5 text-[11px] font-medium text-zinc-800 uppercase hover:border-zinc-950 disabled:opacity-50"
+                  >
+                    Solo LinkedIn
+                  </button>
+                  <button
+                    type="button"
+                    disabled={projectPublishingSlug === editSlug}
+                    onClick={() => handleAdminAutoPostProject(editSlug, "instagram")}
+                    className="border border-zinc-300 bg-white px-3 py-1.5 text-[11px] font-medium text-zinc-800 uppercase hover:border-zinc-950 disabled:opacity-50"
+                  >
+                    Solo Instagram
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">
               <div>
                 <label className="block text-xs font-semibold text-zinc-800 uppercase">
@@ -1344,6 +1410,42 @@ export default function AdminDashboardPage() {
               )}
             </div>
 
+            {editSlug !== "__new__" && (
+              <div className="border-t border-zinc-200 pt-4">
+                <p className="text-[10px] font-semibold tracking-wider text-zinc-500 uppercase">
+                  Publicación Automática en Redes (Solo Portada, Nombre y Ubicación)
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={projectPublishingSlug === editSlug}
+                    onClick={() => handleAdminAutoPostProject(editSlug, "both")}
+                    className="bg-zinc-950 px-3 py-1.5 text-[11px] font-semibold text-white uppercase hover:bg-zinc-800 disabled:opacity-50"
+                  >
+                    {projectPublishingSlug === editSlug
+                      ? "Enviando..."
+                      : "Auto-Post LinkedIn + IG →"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={projectPublishingSlug === editSlug}
+                    onClick={() => handleAdminAutoPostProject(editSlug, "linkedin")}
+                    className="border border-zinc-300 bg-white px-3 py-1.5 text-[11px] font-medium text-zinc-800 uppercase hover:border-zinc-950 disabled:opacity-50"
+                  >
+                    Solo LinkedIn
+                  </button>
+                  <button
+                    type="button"
+                    disabled={projectPublishingSlug === editSlug}
+                    onClick={() => handleAdminAutoPostProject(editSlug, "instagram")}
+                    className="border border-zinc-300 bg-white px-3 py-1.5 text-[11px] font-medium text-zinc-800 uppercase hover:border-zinc-950 disabled:opacity-50"
+                  >
+                    Solo Instagram
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200 pt-4">
               <button
                 type="submit"
@@ -1386,6 +1488,42 @@ export default function AdminDashboardPage() {
                 </div>
               )}
             </div>
+
+            {editSlug !== "__new__" && (
+              <div className="border-t border-zinc-200 pt-4">
+                <p className="text-[10px] font-semibold tracking-wider text-zinc-500 uppercase">
+                  Publicación Automática en Redes (Solo Portada, Nombre y Ubicación)
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={projectPublishingSlug === editSlug}
+                    onClick={() => handleAdminAutoPostProject(editSlug, "both")}
+                    className="bg-zinc-950 px-3 py-1.5 text-[11px] font-semibold text-white uppercase hover:bg-zinc-800 disabled:opacity-50"
+                  >
+                    {projectPublishingSlug === editSlug
+                      ? "Enviando..."
+                      : "Auto-Post LinkedIn + IG →"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={projectPublishingSlug === editSlug}
+                    onClick={() => handleAdminAutoPostProject(editSlug, "linkedin")}
+                    className="border border-zinc-300 bg-white px-3 py-1.5 text-[11px] font-medium text-zinc-800 uppercase hover:border-zinc-950 disabled:opacity-50"
+                  >
+                    Solo LinkedIn
+                  </button>
+                  <button
+                    type="button"
+                    disabled={projectPublishingSlug === editSlug}
+                    onClick={() => handleAdminAutoPostProject(editSlug, "instagram")}
+                    className="border border-zinc-300 bg-white px-3 py-1.5 text-[11px] font-medium text-zinc-800 uppercase hover:border-zinc-950 disabled:opacity-50"
+                  >
+                    Solo Instagram
+                  </button>
+                </div>
+              </div>
+            )}
           </form>
 
           <div className="space-y-4 lg:col-span-5">
@@ -1423,6 +1561,7 @@ export default function AdminDashboardPage() {
                   const globalIdx = projects.findIndex((item) => item.slug === p.slug);
                   const isEditing = editSlug === p.slug;
                   const isFiltering = projectListSearch.trim().length > 0;
+                  const isProjectBusy = projectPublishingSlug === p.slug;
                   return (
                     <div
                       key={p.slug}
@@ -1436,92 +1575,120 @@ export default function AdminDashboardPage() {
                       }}
                       className={
                         isEditing
-                          ? "flex items-center justify-between gap-2 border-2 border-zinc-950 bg-zinc-50 p-3"
-                          : "flex items-center justify-between gap-2 border border-zinc-200 bg-white p-3"
+                          ? "space-y-2 border-2 border-zinc-950 bg-zinc-50 p-3"
+                          : "space-y-2 border border-zinc-200 bg-white p-3"
                       }
                     >
-                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                        <input
-                          type="number"
-                          min={1}
-                          max={projects.length}
-                          defaultValue={globalIdx + 1}
-                          key={`${p.slug}-${globalIdx}`}
-                          aria-label={`Position number for ${p.name}`}
-                          title="Type a position number and press Enter"
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              const val = Number.parseInt(
-                                (e.target as HTMLInputElement).value,
-                                10
-                              );
-                              moveProjectToPosition(p.slug, val);
-                            }
-                          }}
-                          onBlur={(e) => {
-                            const val = Number.parseInt(e.target.value, 10);
-                            if (!Number.isNaN(val) && val !== globalIdx + 1) {
-                              moveProjectToPosition(p.slug, val);
-                            }
-                          }}
-                          className="w-12 shrink-0 border border-zinc-300 bg-white px-1.5 py-1 text-center text-xs font-semibold text-zinc-950 focus:border-zinc-950 focus:outline-none"
-                        />
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-semibold text-zinc-950">
-                            {p.name}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                          <input
+                            type="number"
+                            min={1}
+                            max={projects.length}
+                            defaultValue={globalIdx + 1}
+                            key={`${p.slug}-${globalIdx}`}
+                            aria-label={`Position number for ${p.name}`}
+                            title="Type a position number and press Enter"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                const val = Number.parseInt(
+                                  (e.target as HTMLInputElement).value,
+                                  10
+                                );
+                                moveProjectToPosition(p.slug, val);
+                              }
+                            }}
+                            onBlur={(e) => {
+                              const val = Number.parseInt(e.target.value, 10);
+                              if (!Number.isNaN(val) && val !== globalIdx + 1) {
+                                moveProjectToPosition(p.slug, val);
+                              }
+                            }}
+                            className="w-12 shrink-0 border border-zinc-300 bg-white px-1.5 py-1 text-center text-xs font-semibold text-zinc-950 focus:border-zinc-950 focus:outline-none"
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-semibold text-zinc-950">
+                              {p.name}
+                            </div>
+                            <p className="truncate text-xs text-zinc-600">
+                              {p.status} · {p.imageCount} photos · {p.location}
+                            </p>
                           </div>
-                          <p className="truncate text-xs text-zinc-600">
-                            {p.status} · {p.imageCount} photos · {p.location}
-                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => selectProjectForEdit(p.slug)}
+                            className="border border-zinc-950 bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold text-white uppercase hover:bg-zinc-800"
+                          >
+                            Edit
+                          </button>
+                          <Link
+                            href={`/projects/${p.slug}`}
+                            target="_blank"
+                            className="border border-zinc-300 px-2 py-1 text-[11px] font-medium text-zinc-700 uppercase hover:border-zinc-950"
+                          >
+                            View
+                          </Link>
+                          <div className="ml-1 flex items-center border-l border-zinc-200 pl-1.5">
+                            <button
+                              type="button"
+                              onClick={() => moveProject(p.slug, -1)}
+                              disabled={globalIdx === 0 || isFiltering}
+                              aria-label={`Move ${p.name} up`}
+                              title="Move Up"
+                              className="border border-zinc-300 px-1.5 py-0.5 text-xs font-bold text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 disabled:opacity-30"
+                            >
+                              ↑
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveProject(p.slug, 1)}
+                              disabled={globalIdx === projects.length - 1 || isFiltering}
+                              aria-label={`Move ${p.name} down`}
+                              title="Move Down"
+                              className="ml-1 border border-zinc-300 px-1.5 py-0.5 text-xs font-bold text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 disabled:opacity-30"
+                            >
+                              ↓
+                            </button>
+                            {!isFiltering && (
+                              <span
+                                title="Drag to reorder"
+                                aria-hidden="true"
+                                className="ml-1.5 cursor-grab select-none text-xs font-bold tracking-tighter text-zinc-400"
+                              >
+                                ⋮⋮
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5 border-t border-zinc-100 pt-2">
                         <button
                           type="button"
-                          onClick={() => selectProjectForEdit(p.slug)}
-                          className="border border-zinc-950 bg-zinc-950 px-2.5 py-1 text-[11px] font-semibold text-white uppercase hover:bg-zinc-800"
+                          disabled={isProjectBusy}
+                          onClick={() => handleAdminAutoPostProject(p.slug, "both")}
+                          className="bg-zinc-950 px-2.5 py-1 text-[10px] font-semibold text-white uppercase hover:bg-zinc-800 disabled:opacity-50"
                         >
-                          Edit
+                          {isProjectBusy ? "Enviando..." : "Auto-Post LinkedIn + IG →"}
                         </button>
-                        <Link
-                          href={`/projects/${p.slug}`}
-                          target="_blank"
-                          className="border border-zinc-300 px-2 py-1 text-[11px] font-medium text-zinc-700 uppercase hover:border-zinc-950"
+                        <button
+                          type="button"
+                          disabled={isProjectBusy}
+                          onClick={() => handleAdminAutoPostProject(p.slug, "linkedin")}
+                          className="border border-zinc-300 bg-white px-2 py-1 text-[10px] font-medium text-zinc-800 uppercase hover:border-zinc-950 disabled:opacity-50"
                         >
-                          View
-                        </Link>
-                        <div className="ml-1 flex items-center border-l border-zinc-200 pl-1.5">
-                          <button
-                            type="button"
-                            onClick={() => moveProject(p.slug, -1)}
-                            disabled={globalIdx === 0 || isFiltering}
-                            aria-label={`Move ${p.name} up`}
-                            title="Move Up"
-                            className="border border-zinc-300 px-1.5 py-0.5 text-xs font-bold text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 disabled:opacity-30"
-                          >
-                            ↑
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => moveProject(p.slug, 1)}
-                            disabled={globalIdx === projects.length - 1 || isFiltering}
-                            aria-label={`Move ${p.name} down`}
-                            title="Move Down"
-                            className="ml-1 border border-zinc-300 px-1.5 py-0.5 text-xs font-bold text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 disabled:opacity-30"
-                          >
-                            ↓
-                          </button>
-                          {!isFiltering && (
-                            <span
-                              title="Drag to reorder"
-                              aria-hidden="true"
-                              className="ml-1.5 cursor-grab select-none text-xs font-bold tracking-tighter text-zinc-400"
-                            >
-                              ⋮⋮
-                            </span>
-                          )}
-                        </div>
+                          Solo LinkedIn
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isProjectBusy}
+                          onClick={() => handleAdminAutoPostProject(p.slug, "instagram")}
+                          className="border border-zinc-300 bg-white px-2 py-1 text-[10px] font-medium text-zinc-800 uppercase hover:border-zinc-950 disabled:opacity-50"
+                        >
+                          Solo Instagram
+                        </button>
                       </div>
                     </div>
                   );
@@ -1716,6 +1883,42 @@ export default function AdminDashboardPage() {
                 </div>
               )}
             </div>
+
+            {editSlug !== "__new__" && (
+              <div className="border-t border-zinc-200 pt-4">
+                <p className="text-[10px] font-semibold tracking-wider text-zinc-500 uppercase">
+                  Publicación Automática en Redes (Solo Portada, Nombre y Ubicación)
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={projectPublishingSlug === editSlug}
+                    onClick={() => handleAdminAutoPostProject(editSlug, "both")}
+                    className="bg-zinc-950 px-3 py-1.5 text-[11px] font-semibold text-white uppercase hover:bg-zinc-800 disabled:opacity-50"
+                  >
+                    {projectPublishingSlug === editSlug
+                      ? "Enviando..."
+                      : "Auto-Post LinkedIn + IG →"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={projectPublishingSlug === editSlug}
+                    onClick={() => handleAdminAutoPostProject(editSlug, "linkedin")}
+                    className="border border-zinc-300 bg-white px-3 py-1.5 text-[11px] font-medium text-zinc-800 uppercase hover:border-zinc-950 disabled:opacity-50"
+                  >
+                    Solo LinkedIn
+                  </button>
+                  <button
+                    type="button"
+                    disabled={projectPublishingSlug === editSlug}
+                    onClick={() => handleAdminAutoPostProject(editSlug, "instagram")}
+                    className="border border-zinc-300 bg-white px-3 py-1.5 text-[11px] font-medium text-zinc-800 uppercase hover:border-zinc-950 disabled:opacity-50"
+                  >
+                    Solo Instagram
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Optional Manual Write / Edit Form */}
             <form
