@@ -309,7 +309,10 @@ export async function POST(req: NextRequest) {
       slug,
       title: articleData.title,
       category: articleData.category,
-      publishedAt: new Date().toISOString().slice(0, 10),
+      publishedAt:
+        typeof body.publishedAt === "string" && body.publishedAt.trim()
+          ? body.publishedAt.trim()
+          : new Date().toISOString().slice(0, 10),
       readTime: body.readTime || body.en?.readTime || body.es?.readTime || "5 min read",
       metaDescription: (articleData.excerpt || articleData.title || "").slice(0, 155),
       excerpt: articleData.excerpt,
@@ -360,6 +363,9 @@ export async function POST(req: NextRequest) {
       title: bilingual.title,
       category: bilingual.category,
       readTime: body.readTime || "5 min read",
+      ...(typeof body.publishedAt === "string" && body.publishedAt.trim()
+        ? { publishedAt: body.publishedAt.trim() }
+        : {}),
       metaDescription: (bilingual.excerpt || bilingual.title || "").slice(0, 155),
       excerpt: bilingual.excerpt,
       keyTakeaways: bilingual.keyTakeaways,
@@ -455,6 +461,10 @@ export async function DELETE(req: NextRequest) {
     store.linkedinPosts = store.linkedinPosts.filter((p) => p.id !== id);
   } else if (type === "blog") {
     store.blogs = store.blogs.filter((b) => b.slug !== id);
+    if (!store.deletedSlugs.includes(id)) {
+      store.deletedSlugs.push(id);
+    }
+    delete store.blogOverrides[id];
   } else if (type === "project") {
     store.projects = store.projects.filter((p) => p.slug !== id);
     if (!store.deletedSlugs.includes(id)) {

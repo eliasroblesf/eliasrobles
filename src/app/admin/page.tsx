@@ -223,6 +223,7 @@ export default function AdminDashboardPage() {
   const [bTitle, setBTitle] = useState("");
   const [bCategory, setBCategory] = useState("Regenerative Architecture");
   const [bReadTime, setBReadTime] = useState("5 min read");
+  const [bPublishedAt, setBPublishedAt] = useState("");
   const [bExcerpt, setBExcerpt] = useState("");
   const [bTakeaways, setBTakeaways] = useState("");
   const [bBody, setBBody] = useState("");
@@ -565,6 +566,7 @@ export default function AdminDashboardPage() {
       setBTitle("");
       setBCategory("Regenerative Architecture");
       setBReadTime("5 min read");
+      setBPublishedAt("");
       setBExcerpt("");
       setBTakeaways("");
       setBBody("");
@@ -575,6 +577,7 @@ export default function AdminDashboardPage() {
     setBTitle(b.title);
     setBCategory(b.category);
     setBReadTime(b.readTime || "5 min read");
+    setBPublishedAt(b.publishedAt || "");
     setBExcerpt(b.excerpt || "");
     setBTakeaways((b.keyTakeaways || []).join("\n"));
     const bodyJoined = (b.sections || [])
@@ -712,6 +715,7 @@ export default function AdminDashboardPage() {
         title: bTitle,
         category: bCategory,
         readTime: bReadTime,
+        ...(bPublishedAt.trim() ? { publishedAt: bPublishedAt.trim() } : {}),
         excerpt: bExcerpt,
         takeaways: bTakeaways.split("\n"),
         sections: parsedFromBody.sections,
@@ -867,6 +871,9 @@ export default function AdminDashboardPage() {
       setConfirmDeleteSlug(null);
       if (type === "project" && editSlug === id) {
         selectProjectForEdit("__new__");
+      }
+      if (type === "blog" && editBlogSlug === id) {
+        selectBlogForEdit(null);
       }
       setStatusMsg("Item deleted permanently.");
       loadCmsData();
@@ -1953,7 +1960,7 @@ export default function AdminDashboardPage() {
                   className="mt-1.5 w-full border border-zinc-300 px-3 py-2 text-sm"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="block text-xs font-semibold text-zinc-800 uppercase">
                     Category
@@ -1973,6 +1980,17 @@ export default function AdminDashboardPage() {
                     type="text"
                     value={bReadTime}
                     onChange={(e) => setBReadTime(e.target.value)}
+                    className="mt-1.5 w-full border border-zinc-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-800 uppercase">
+                    Publication Date
+                  </label>
+                  <input
+                    type="date"
+                    value={bPublishedAt}
+                    onChange={(e) => setBPublishedAt(e.target.value)}
                     className="mt-1.5 w-full border border-zinc-300 px-3 py-2 text-sm"
                   />
                 </div>
@@ -2066,15 +2084,13 @@ export default function AdminDashboardPage() {
                       >
                         View
                       </Link>
-                      {cmsBlogSlugs.includes(b.slug) && (
-                        <button
-                          type="button"
-                          onClick={() => handleDelete("blog", b.slug)}
-                          className="px-1 text-[11px] font-semibold text-red-700 hover:underline"
-                        >
-                          Del
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleDelete("blog", b.slug)}
+                        className="px-1 text-[11px] font-semibold text-red-700 hover:underline"
+                      >
+                        Del
+                      </button>
                     </div>
                   </div>
 

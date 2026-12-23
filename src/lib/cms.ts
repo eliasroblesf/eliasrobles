@@ -250,11 +250,14 @@ export async function getAllResearchArticles(): Promise<ResearchArticle[]> {
     store.blogs = translatedBlogs;
     await writeCmsStore(store);
   }
+  const deletedSet = new Set(store.deletedSlugs || []);
   const baseWithOverrides = RESEARCH_ARTICLES.map((b) => {
     const ov = store.blogOverrides[b.slug];
     return ov ? { ...b, ...ov } : b;
   });
-  return [...translatedBlogs, ...baseWithOverrides];
+  return [...translatedBlogs, ...baseWithOverrides].filter(
+    (b) => !deletedSet.has(b.slug)
+  );
 }
 
 export async function getAllResearchBySlug(slug: string): Promise<ResearchArticle | undefined> {
